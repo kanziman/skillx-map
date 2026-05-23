@@ -47,6 +47,11 @@ export async function startServer(options: ServerOptions): Promise<{ port: numbe
     }
   });
 
+  app.use((err: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
+    const message = err instanceof Error ? err.message : String(err);
+    response.status(500).json({ error: message });
+  });
+
   const httpServer = createServer(app);
   await new Promise<void>((resolve) => httpServer.listen(options.port, "127.0.0.1", resolve));
   const address = httpServer.address();
