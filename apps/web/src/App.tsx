@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ManagedItem, ScanWarning } from "@skillx/core";
 import { fetchInspect, fetchScan, trashItem } from "./api.js";
 
@@ -21,7 +21,7 @@ export function App() {
   const [details, setDetails] = useState<Record<string, ManagedItem>>({});
   const [error, setError] = useState<string>();
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     try {
       const result = await fetchScan();
       setItems(result.items);
@@ -30,7 +30,7 @@ export function App() {
     } catch (scanError) {
       setError(scanError instanceof Error ? scanError.message : String(scanError));
     }
-  }
+  }, []);
 
   useEffect(() => {
     void refresh();
@@ -50,7 +50,11 @@ export function App() {
   }, [filters, items]);
 
   async function toggleItem(item: ManagedItem) {
-    const next = selected.includes(item.id) ? selected.filter((id) => id !== item.id) : [...selected.slice(-1), item.id];
+    const next = selected.includes(item.id)
+      ? selected.filter((id) => id !== item.id)
+      : selected.length < 2
+        ? [...selected, item.id]
+        : selected;
     setSelected(next);
     if (!details[item.id]) {
       setDetails((current) => ({ ...current, [item.id]: item }));
@@ -64,9 +68,13 @@ export function App() {
     if (!detail) return;
     const confirmed = window.confirm(`Move ${detail.name} to skillX trash?\n\n${detail.source} ${detail.scope}\n${detail.path}`);
     if (!confirmed) return;
-    await trashItem(id);
-    setSelected((current) => current.filter((candidate) => candidate !== id));
-    await refresh();
+    try {
+      await trashItem(id);
+      setSelected((current) => current.filter((candidate) => candidate !== id));
+      await refresh();
+    } catch (trashError) {
+      setError(trashError instanceof Error ? trashError.message : String(trashError));
+    }
   }
 
   return (
