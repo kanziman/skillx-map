@@ -29,6 +29,7 @@ export function createProgram() {
       const item = result.items.find((candidate) => candidate.id === itemId);
       if (!item) {
         program.error(`Item not found: ${itemId}. Run 'skillx scan' to list available item IDs.`);
+        return;
       }
       console.log(JSON.stringify(await inspectManagedItem(item), null, 2));
     });
@@ -42,6 +43,7 @@ export function createProgram() {
       const item = result.items.find((candidate) => candidate.id === itemId);
       if (!item) {
         program.error(`Item not found: ${itemId}. Run 'skillx scan' to list available item IDs.`);
+        return;
       }
       const manifest = await trashManagedItem(item, { trashRoot: trashRoot() });
       console.log(JSON.stringify(manifest, null, 2));
@@ -61,7 +63,7 @@ export function createProgram() {
     .command("web")
     .description("Start the local web UI")
     .action(async () => {
-      // @ts-expect-error — @skillx/web is created in Task 7
+      // @ts-expect-error — @skillx/web/server types not emitted until Task 8
       const { startServer } = await import("@skillx/web/server");
       const server = await startServer({ cwd: process.cwd(), homeDir: homedir(), port: 0 });
       console.log(`skillX web listening on http://127.0.0.1:${server.port}`);
