@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { access, lstat, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import type { ManagedItem, TrashManifest } from "./types.js";
 
@@ -12,8 +12,9 @@ function stamp(date: Date) {
 }
 
 export async function trashManagedItem(item: ManagedItem, options: TrashOptions): Promise<TrashManifest> {
-  const trashedAt = (options.now ?? new Date()).toISOString();
-  const trashId = `${stamp(options.now ?? new Date())}-${item.id}`;
+  const now = options.now ?? new Date();
+  const trashedAt = now.toISOString();
+  const trashId = `${stamp(now)}-${item.id}`;
   const trashedPath = join(options.trashRoot, trashId, basename(item.path));
   await mkdir(dirname(trashedPath), { recursive: true });
   await rename(item.path, trashedPath);
@@ -29,7 +30,10 @@ export async function trashManagedItem(item: ManagedItem, options: TrashOptions)
   await writeFile(join(dirname(trashedPath), "trash-manifest.json"), manifestJson, "utf8");
   // For directories (non-symlinks), also write manifest inside the item dir (accessible via trashedPath)
   if (!item.isSymlink) {
-    await writeFile(join(trashedPath, "trash-manifest.json"), manifestJson, "utf8");
+    const trashedStat = await lstat(trashedPath).catch(() => null);
+    if (trashedStat?.isDirectory()) {
+      await writeFile(join(trashedPath, "trash-manifest.json"), manifestJson, "utf8");
+    }
   }
   return manifest;
 }

@@ -1,4 +1,4 @@
-import { access, lstat, mkdir, readFile } from "node:fs/promises";
+import { access, lstat, mkdir, readFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scanManagedItems } from "../src/scan.js";
@@ -77,7 +77,7 @@ describe("trashManagedItem", () => {
     const codexUser = join(fx.homeDir, ".codex", "skills");
     await writeSkill(codexUser, "placeholder");
     const linkPath = join(codexUser, "linked-skill");
-    await import("node:fs/promises").then((fs) => fs.symlink(target, linkPath));
+    await symlink(target, linkPath);
     const scan = await scanManagedItems({
       cwd: fx.cwd,
       homeDir: fx.homeDir,
