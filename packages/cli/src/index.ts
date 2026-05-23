@@ -4,6 +4,10 @@ import { join } from "node:path";
 import { Command } from "commander";
 import { inspectManagedItem, readTrashManifest, restoreManagedItem, scanManagedItems, trashManagedItem } from "@skillx/core";
 
+function trashRoot() {
+  return join(process.cwd(), ".skillx", "trash");
+}
+
 export function createProgram() {
   const program = new Command();
   program.name("skillx").description("Manage AI skills and plugins").version("0.1.0");
@@ -23,7 +27,9 @@ export function createProgram() {
     .action(async (itemId: string) => {
       const result = await scanManagedItems({ cwd: process.cwd(), homeDir: homedir() });
       const item = result.items.find((candidate) => candidate.id === itemId);
-      if (!item) throw new Error(`Item not found: ${itemId}`);
+      if (!item) {
+        program.error(`Item not found: ${itemId}. Run 'skillx scan' to list available item IDs.`);
+      }
       console.log(JSON.stringify(await inspectManagedItem(item), null, 2));
     });
 
@@ -34,8 +40,10 @@ export function createProgram() {
     .action(async (itemId: string) => {
       const result = await scanManagedItems({ cwd: process.cwd(), homeDir: homedir() });
       const item = result.items.find((candidate) => candidate.id === itemId);
-      if (!item) throw new Error(`Item not found: ${itemId}`);
-      const manifest = await trashManagedItem(item, { trashRoot: join(process.cwd(), ".skillx", "trash") });
+      if (!item) {
+        program.error(`Item not found: ${itemId}. Run 'skillx scan' to list available item IDs.`);
+      }
+      const manifest = await trashManagedItem(item, { trashRoot: trashRoot() });
       console.log(JSON.stringify(manifest, null, 2));
     });
 
@@ -44,8 +52,7 @@ export function createProgram() {
     .argument("<trash-id>")
     .description("Restore a trashed item")
     .action(async (trashId: string) => {
-      const trashRoot = join(process.cwd(), ".skillx", "trash");
-      const manifest = await readTrashManifest(trashRoot, trashId);
+      const manifest = await readTrashManifest(trashRoot(), trashId);
       await restoreManagedItem(manifest);
       console.log(JSON.stringify({ restored: manifest.originalPath }, null, 2));
     });
