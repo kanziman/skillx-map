@@ -1,0 +1,149 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172026;
+  background: #f6f7f8;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(360px, 42%) 1fr;
+  min-height: 100vh;
+}
+
+.listPane {
+  border-right: 1px solid #d9dee3;
+  background: #ffffff;
+  padding: 16px;
+  overflow: auto;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.filters input {
+  grid-column: 1 / -1;
+}
+
+.filters input,
+.filters select,
+.toolbar button,
+.detail button {
+  border: 1px solid #bac4ce;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: #ffffff;
+}
+
+.items {
+  display: grid;
+  gap: 8px;
+}
+
+.item {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid #d9dee3;
+  border-radius: 6px;
+  padding: 10px;
+  background: #ffffff;
+}
+
+.item.selected {
+  border-color: #276ef1;
+  background: #eef4ff;
+}
+
+.item span,
+.item small {
+  color: #52616f;
+}
+
+.detailPane {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 16px;
+  overflow: auto;
+}
+
+.detailPane.two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.detail,
+.empty,
+.warning,
+.error {
+  border: 1px solid #d9dee3;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 16px;
+}
+
+.detail header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px;
+}
+
+dt {
+  color: #52616f;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  max-height: 280px;
+  overflow: auto;
+  padding: 12px;
+  background: #f0f3f5;
+  border-radius: 6px;
+}
+
+.warning {
+  border-color: #d7a500;
+  background: #fff8db;
+}
+
+.error {
+  border-color: #cc3340;
+  background: #fff0f0;
+}
