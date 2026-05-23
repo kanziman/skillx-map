@@ -1,3 +1,68 @@
 #!/usr/bin/env node
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { Command } from "commander";
+import { inspectManagedItem, readTrashManifest, restoreManagedItem, scanManagedItems, trashManagedItem } from "@skillx/core";
 
-export {};
+export function createProgram() {
+  const program = new Command();
+  program.name("skillx").description("Manage AI skills and plugins").version("0.1.0");
+
+  program
+    .command("scan")
+    .description("Scan Codex and Claude skills/plugins")
+    .action(async () => {
+      const result = await scanManagedItems({ cwd: process.cwd(), homeDir: homedir() });
+      console.log(JSON.stringify(result, null, 2));
+    });
+
+  program
+    .command("inspect")
+    .argument("<item-id>")
+    .description("Inspect an item from the current scan")
+    .action(async (itemId: string) => {
+      const result = await scanManagedItems({ cwd: process.cwd(), homeDir: homedir() });
+      const item = result.items.find((candidate) => candidate.id === itemId);
+      if (!item) throw new Error(`Item not found: ${itemId}`);
+      console.log(JSON.stringify(await inspectManagedItem(item), null, 2));
+    });
+
+  program
+    .command("trash")
+    .argument("<item-id>")
+    .description("Move an item to recoverable trash")
+    .action(async (itemId: string) => {
+      const result = await scanManagedItems({ cwd: process.cwd(), homeDir: homedir() });
+      const item = result.items.find((candidate) => candidate.id === itemId);
+      if (!item) throw new Error(`Item not found: ${itemId}`);
+      const manifest = await trashManagedItem(item, { trashRoot: join(process.cwd(), ".skillx", "trash") });
+      console.log(JSON.stringify(manifest, null, 2));
+    });
+
+  program
+    .command("restore")
+    .argument("<trash-id>")
+    .description("Restore a trashed item")
+    .action(async (trashId: string) => {
+      const trashRoot = join(process.cwd(), ".skillx", "trash");
+      const manifest = await readTrashManifest(trashRoot, trashId);
+      await restoreManagedItem(manifest);
+      console.log(JSON.stringify({ restored: manifest.originalPath }, null, 2));
+    });
+
+  program
+    .command("web")
+    .description("Start the local web UI")
+    .action(async () => {
+      // @ts-expect-error — @skillx/web is created in Task 7
+      const { startServer } = await import("@skillx/web/server");
+      const server = await startServer({ cwd: process.cwd(), homeDir: homedir(), port: 0 });
+      console.log(`skillX web listening on http://127.0.0.1:${server.port}`);
+    });
+
+  return program;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await createProgram().parseAsync(process.argv);
+}
