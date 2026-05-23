@@ -1,0 +1,26 @@
+{
+  "name": "@skillx/web",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./server": "./dist/src/server.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build",
+    "dev": "vite --host 127.0.0.1",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@skillx/core": "workspace:*",
+    "@vitejs/plugin-react": "^4.5.0",
+    "express": "^5.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "vite": "^6.3.5"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/react": "^19.1.5",
+    "@types/react-dom": "^19.1.5"
+  }
+}

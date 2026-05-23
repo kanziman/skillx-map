@@ -1,0 +1,17 @@
+{
+  "name": "skillx",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "skillx": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@skillx/core": "workspace:*",
+    "@skillx/web": "workspace:*",
+    "commander": "^14.0.0"
+  }
+}
