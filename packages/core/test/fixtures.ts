@@ -1,5 +1,5 @@
 import { mkdir, symlink, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { mkdtemp } from "node:fs/promises";
 
@@ -32,4 +32,48 @@ export async function writePlugin(dir: string, name: string) {
 
 export async function writeBrokenSymlink(linkPath: string, targetPath: string) {
   await symlink(targetPath, linkPath);
+}
+
+export async function writePluginManifest(
+  pluginsRoot: string,
+  entries: Record<string, string>
+) {
+  const plugins: Record<string, { installPath: string }> = {};
+  for (const [id, installPath] of Object.entries(entries)) {
+    plugins[id] = { installPath };
+  }
+  await writeFile(
+    join(pluginsRoot, "installed_plugins.json"),
+    JSON.stringify({ plugins }, null, 2),
+    "utf8"
+  );
+}
+
+export async function writePluginCache(
+  pluginsRoot: string,
+  pluginId: string,
+  skillNames: string[]
+): Promise<string> {
+  const cacheDir = join(pluginsRoot, "cache", pluginId);
+  const skillsDir = join(cacheDir, "skills");
+  await mkdir(skillsDir, { recursive: true });
+  for (const name of skillNames) {
+    await mkdir(join(skillsDir, name), { recursive: true });
+    await writeFile(join(skillsDir, name, "SKILL.md"), `# ${name}\n`, "utf8");
+  }
+  return cacheDir;
+}
+
+export async function writeSymlinkGroupSkill(
+  skillsRoot: string,
+  frameworkDir: string,
+  skillName: string
+): Promise<string> {
+  const original = join(skillsRoot, frameworkDir, skillName, "SKILL.md");
+  await mkdir(dirname(original), { recursive: true });
+  await writeFile(original, `# ${skillName}\n`, "utf8");
+  const wrapperDir = join(skillsRoot, skillName);
+  await mkdir(wrapperDir, { recursive: true });
+  await symlink(original, join(wrapperDir, "SKILL.md"));
+  return wrapperDir;
 }
