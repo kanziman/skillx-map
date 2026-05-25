@@ -57,6 +57,7 @@ export function App() {
   const [error, setError] = useState<string>();
   const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [warningsExpanded, setWarningsExpanded] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -209,7 +210,20 @@ export function App() {
         </header>
 
         {warnings.length > 0 && (
-          <div className="warning">⚠ {warnings.length} scan warning{warnings.length > 1 ? "s" : ""}</div>
+          <button className="warning-header" onClick={() => setWarningsExpanded((v) => !v)}>
+            <span>⚠ {warnings.length} scan warning{warnings.length > 1 ? "s" : ""}</span>
+            <span>{warningsExpanded ? "▾" : "▸"}</span>
+          </button>
+        )}
+        {warningsExpanded && warnings.length > 0 && (
+          <div className="warning-list">
+            {warnings.map((w, i) => (
+              <div key={i} className="warning-item">
+                <span className="warning-path">{w.path}</span>
+                <span className="warning-msg">{w.message}</span>
+              </div>
+            ))}
+          </div>
         )}
         {error && <div className="error">✕ {error}</div>}
 

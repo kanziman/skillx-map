@@ -87,8 +87,13 @@ h1 .accent { color: var(--accent); }
   background: var(--accent-dim);
 }
 
-.warning {
+.warning-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
   padding: 7px 16px;
+  border: none;
   border-bottom: 1px solid rgba(245, 158, 11, 0.3);
   background: rgba(245, 158, 11, 0.08);
   font-family: 'Barlow Condensed', sans-serif;
@@ -97,7 +102,51 @@ h1 .accent { color: var(--accent); }
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--accent);
+  cursor: pointer;
   flex-shrink: 0;
+  text-align: left;
+}
+
+.warning-header:hover { background: rgba(245, 158, 11, 0.14); }
+
+.warning-list {
+  border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.04);
+  flex-shrink: 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.warning-list::-webkit-scrollbar { width: 3px; }
+.warning-list::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.3); }
+
+.warning-item {
+  padding: 6px 16px;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.warning-item:last-child { border-bottom: none; }
+
+.warning-path {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: rgba(245, 158, 11, 0.6);
+  word-break: break-all;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.warning-msg {
+  font-family: 'Barlow', sans-serif;
+  font-size: 10px;
+  color: var(--accent);
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.4;
 }
 
 .error {
