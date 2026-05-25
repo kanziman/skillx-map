@@ -15,8 +15,9 @@ type PluginData = {
   allowlists: Map<string, Set<string>>; // pluginsRootPath → allowed dir names
 };
 
+type PluginInstall = { installPath: string };
 type PluginManifest = {
-  plugins: Record<string, { installPath: string }>;
+  plugins: Record<string, PluginInstall | PluginInstall[]>;
 };
 
 function isPluginManifest(value: unknown): value is PluginManifest {
@@ -27,6 +28,10 @@ function isPluginManifest(value: unknown): value is PluginManifest {
     typeof (value as PluginManifest).plugins === "object" &&
     (value as PluginManifest).plugins !== null
   );
+}
+
+function normalizeInstalls(entry: PluginInstall | PluginInstall[]): PluginInstall[] {
+  return Array.isArray(entry) ? entry : [entry];
 }
 
 async function buildPluginData(adapter: PlatformAdapter, warnings: ScanWarning[]): Promise<PluginData> {
@@ -65,15 +70,18 @@ async function buildPluginData(adapter: PlatformAdapter, warnings: ScanWarning[]
     allowlists.set(root.path, allowedNames);
 
     for (const [pluginId, entry] of Object.entries(manifest.plugins)) {
-      const skillsDir = join(entry.installPath, "skills");
-      let skillNames: string[];
-      try {
-        skillNames = await readdir(skillsDir);
-      } catch {
-        continue;
-      }
-      for (const name of skillNames) {
-        skillsMap.set(name, pluginId);
+      for (const install of normalizeInstalls(entry)) {
+        if (!install || typeof install.installPath !== "string") continue;
+        const skillsDir = join(install.installPath, "skills");
+        let skillNames: string[];
+        try {
+          skillNames = await readdir(skillsDir);
+        } catch {
+          continue;
+        }
+        for (const name of skillNames) {
+          skillsMap.set(name, pluginId);
+        }
       }
     }
   }

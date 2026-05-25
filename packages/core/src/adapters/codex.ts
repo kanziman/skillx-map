@@ -17,13 +17,7 @@ export function createCodexAdapter(options: {
 
 function detectCodexType(itemPath: string, childNames: string[]): ManagedItemType | undefined {
   const rootName = basename(dirname(itemPath));
-  if (rootName === "skills") {
-    return "skill";
-  }
-  if (rootName === "plugins") {
-    return "plugin";
-  }
-  if (childNames.includes("SKILL.md")) {
+  if (rootName === "skills" || childNames.includes("SKILL.md")) {
     return "skill";
   }
   if (childNames.includes(".codex-plugin")) {

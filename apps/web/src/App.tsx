@@ -9,9 +9,44 @@ type Filters = {
   type: string;
   symlink: string;
   status: string;
+  origin: string;
 };
 
-const emptyFilters: Filters = { query: "", source: "", scope: "", type: "", symlink: "", status: "active" };
+const emptyFilters: Filters = {
+  query: "", source: "", scope: "", type: "", symlink: "", status: "active", origin: "",
+};
+
+type Section = {
+  key: string;
+  label: string;
+  items: ManagedItem[];
+};
+
+function getSectionKey(item: ManagedItem): string {
+  if (item.scope === "user" && (item.type === "plugin" || item.origin === "plugin")) return "user-plugins";
+  if (item.scope === "user") return "user-skills";
+  if (item.scope === "project") return "project-skills";
+  return "other";
+}
+
+function groupByFramework(items: ManagedItem[]): { ungrouped: ManagedItem[]; groups: Map<string, ManagedItem[]> } {
+  const ungrouped: ManagedItem[] = [];
+  const groups = new Map<string, ManagedItem[]>();
+  for (const item of items) {
+    if (item.group && item.origin === "symlink_group") {
+      const existing = groups.get(item.group) ?? [];
+      existing.push(item);
+      groups.set(item.group, existing);
+    } else {
+      ungrouped.push(item);
+    }
+  }
+  return { ungrouped, groups };
+}
+
+async function copyToClipboard(text: string) {
+  try { await navigator.clipboard.writeText(text); } catch { /* no-op */ }
+}
 
 export function App() {
   const [items, setItems] = useState<ManagedItem[]>([]);
@@ -20,6 +55,8 @@ export function App() {
   const [selected, setSelected] = useState<string[]>([]);
   const [details, setDetails] = useState<Record<string, ManagedItem>>({});
   const [error, setError] = useState<string>();
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
   const refresh = useCallback(async () => {
     try {
@@ -32,9 +69,10 @@ export function App() {
     }
   }, []);
 
-  useEffect(() => {
-    void refresh();
-  }, []);
+  useEffect(() => { void refresh(); }, []);
+
+  const set = (key: keyof Filters) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setFilters((f) => ({ ...f, [key]: e.target.value }));
 
   const visible = useMemo(() => {
     return items.filter((item) => {
@@ -44,112 +82,282 @@ export function App() {
       if (filters.type && item.type !== filters.type) return false;
       if (filters.symlink === "yes" && !item.isSymlink) return false;
       if (filters.symlink === "no" && item.isSymlink) return false;
+      if (filters.origin && (item.group ?? "") !== filters.origin) return false;
       if (filters.query && !`${item.name} ${item.path}`.toLowerCase().includes(filters.query.toLowerCase())) return false;
       return true;
     });
   }, [filters, items]);
 
+  const sections = useMemo((): Section[] => {
+    const map = new Map<string, ManagedItem[]>();
+    for (const item of visible) {
+      const key = getSectionKey(item);
+      const existing = map.get(key) ?? [];
+      existing.push(item);
+      map.set(key, existing);
+    }
+    const order: Array<{ key: string; label: string }> = [
+      { key: "user-skills", label: "USER SKILLS" },
+      { key: "user-plugins", label: "USER PLUGINS" },
+      { key: "project-skills", label: "PROJECT SKILLS" },
+      { key: "other", label: "OTHER" }
+    ];
+    return order
+      .filter((s) => map.has(s.key))
+      .map((s) => ({ key: s.key, label: s.label, items: map.get(s.key)! }));
+  }, [visible]);
+
+  function toggleSection(key: string) {
+    setCollapsedSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  }
+
+  function toggleGroup(key: string) {
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  }
+
   async function toggleItem(item: ManagedItem) {
     const next = selected.includes(item.id)
       ? selected.filter((id) => id !== item.id)
-      : selected.length < 2
-        ? [...selected, item.id]
-        : selected;
+      : selected.length < 2 ? [...selected, item.id] : selected;
     setSelected(next);
     if (!details[item.id]) {
-      setDetails((current) => ({ ...current, [item.id]: item }));
+      setDetails((cur) => ({ ...cur, [item.id]: item }));
       const detail = await fetchInspect(item.id);
-      setDetails((current) => ({ ...current, [item.id]: detail }));
+      setDetails((cur) => ({ ...cur, [item.id]: detail }));
     }
   }
 
   async function trash(id: string) {
     const detail = details[id] ?? items.find((item) => item.id === id);
     if (!detail) return;
-    const confirmed = window.confirm(`Move ${detail.name} to skillX trash?\n\n${detail.source} ${detail.scope}\n${detail.path}`);
+    const confirmed = window.confirm(
+      `Move ${detail.name} to skillX trash?\n\n${detail.source} ${detail.scope}\n${detail.path}`
+    );
     if (!confirmed) return;
     try {
       await trashItem(id);
-      setSelected((current) => current.filter((candidate) => candidate !== id));
+      setSelected((cur) => cur.filter((c) => c !== id));
       await refresh();
     } catch (trashError) {
       setError(trashError instanceof Error ? trashError.message : String(trashError));
     }
   }
 
+  function renderItem(item: ManagedItem, indent = false) {
+    return (
+      <button
+        className={`item${selected.includes(item.id) ? " selected" : ""}${indent ? " item--indented" : ""}`}
+        key={item.id}
+        onClick={() => void toggleItem(item)}
+      >
+        <div className="item-name">
+          {item.name}
+          {item.isDuplicate && <span className="duplicate-badge">⚠</span>}
+        </div>
+        <div className="item-meta">
+          <span className={`src-${item.source}`}>{item.source.toUpperCase()}</span>
+          <span className="sep">/</span>
+          <span>{item.type.toUpperCase()}</span>
+          <span className="sep">/</span>
+          <span>{item.scope.toUpperCase()}</span>
+          {item.group && <span className="suborigin">{item.group}</span>}
+        </div>
+        <div className="item-path">
+          {item.isSymlink && <span className="sym">⇢</span>}
+          {item.path}
+        </div>
+      </button>
+    );
+  }
+
+  function renderSectionItems(sectionItems: ManagedItem[]) {
+    const { ungrouped, groups } = groupByFramework(sectionItems);
+    const sortedGroups = Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b));
+    return (
+      <>
+        {sortedGroups.map(([groupName, groupItems]) => (
+          <div key={groupName} className="framework-group">
+            <button className="group-header" onClick={() => toggleGroup(groupName)}>
+              <span className="group-toggle">{collapsedGroups.has(groupName) ? "▸" : "▾"}</span>
+              <span className="group-name">{groupName}</span>
+              <span className="group-count">{groupItems.length}</span>
+            </button>
+            {!collapsedGroups.has(groupName) && groupItems.map((item) => renderItem(item, true))}
+          </div>
+        ))}
+        {ungrouped.map((item) => renderItem(item))}
+      </>
+    );
+  }
+
+  const totalVisible = visible.length;
+
   return (
     <main className="app">
       <aside className="listPane">
         <header className="toolbar">
-          <h1>skillX</h1>
-          <button onClick={refresh}>Refresh</button>
+          <h1>SKILL<span className="accent">X</span></h1>
+          <button onClick={refresh}>↻ Refresh</button>
         </header>
-        {warnings.length > 0 ? <div className="warning">{warnings.length} scan warning(s)</div> : null}
-        {error ? <div className="error">{error}</div> : null}
+
+        {warnings.length > 0 && (
+          <div className="warning">⚠ {warnings.length} scan warning{warnings.length > 1 ? "s" : ""}</div>
+        )}
+        {error && <div className="error">✕ {error}</div>}
+
         <div className="filters">
-          <input placeholder="Search name or path" value={filters.query} onChange={(event) => setFilters({ ...filters, query: event.target.value })} />
-          <select value={filters.source} onChange={(event) => setFilters({ ...filters, source: event.target.value })}>
-            <option value="">All sources</option>
-            <option value="codex">Codex</option>
-            <option value="claude">Claude</option>
-            <option value="gemini">Gemini</option>
-          </select>
-          <select value={filters.scope} onChange={(event) => setFilters({ ...filters, scope: event.target.value })}>
-            <option value="">All scopes</option>
-            <option value="global">Global</option>
-            <option value="user">User</option>
-            <option value="project">Project</option>
-            <option value="unknown">Unknown</option>
-          </select>
-          <select value={filters.type} onChange={(event) => setFilters({ ...filters, type: event.target.value })}>
-            <option value="">All types</option>
-            <option value="skill">Skill</option>
-            <option value="plugin">Plugin</option>
-          </select>
-          <select value={filters.symlink} onChange={(event) => setFilters({ ...filters, symlink: event.target.value })}>
-            <option value="">Symlink: any</option>
-            <option value="yes">Symlink: yes</option>
-            <option value="no">Symlink: no</option>
-          </select>
-          <select value={filters.status} onChange={(event) => setFilters({ ...filters, status: event.target.value })}>
-            <option value="">All statuses</option>
-            <option value="active">Active</option>
-            <option value="trashed">Trashed</option>
-            <option value="missing-target">Missing target</option>
-            <option value="invalid">Invalid</option>
-          </select>
+          <input
+            placeholder="Search name or path"
+            value={filters.query}
+            onChange={set("query")}
+          />
+          <div className="filter-row">
+            <select value={filters.source} onChange={set("source")}>
+              <option value="">All src</option>
+              <option value="codex">Codex</option>
+              <option value="claude">Claude</option>
+              <option value="gemini">Gemini</option>
+            </select>
+            <select value={filters.scope} onChange={set("scope")}>
+              <option value="">All scope</option>
+              <option value="global">Global</option>
+              <option value="user">User</option>
+              <option value="project">Project</option>
+              <option value="unknown">Unknown</option>
+            </select>
+            <select value={filters.type} onChange={set("type")}>
+              <option value="">All type</option>
+              <option value="skill">Skill</option>
+              <option value="plugin">Plugin</option>
+            </select>
+          </div>
+          <div className="filter-row">
+            <select value={filters.origin} onChange={set("origin")}>
+              <option value="">All origin</option>
+              <option value="gstack">Gstack</option>
+              <option value="superpowers">Superpowers</option>
+            </select>
+            <select value={filters.status} onChange={set("status")}>
+              <option value="">All status</option>
+              <option value="active">Active</option>
+              <option value="trashed">Trashed</option>
+              <option value="missing-target">Missing</option>
+              <option value="invalid">Invalid</option>
+            </select>
+            <select value={filters.symlink} onChange={set("symlink")}>
+              <option value="">Symlink: any</option>
+              <option value="yes">Symlink: yes</option>
+              <option value="no">Symlink: no</option>
+            </select>
+          </div>
         </div>
+
+        <div className="list-header">
+          <span>{totalVisible} item{totalVisible !== 1 ? "s" : ""}{filters.status ? ` · ${filters.status}` : ""}</span>
+        </div>
+
         <div className="items">
-          {visible.map((item) => (
-            <button className={selected.includes(item.id) ? "item selected" : "item"} key={item.id} onClick={() => void toggleItem(item)}>
-              <strong>{item.name}</strong>
-              <span>{item.source} / {item.type} / {item.scope}</span>
-              <small>{item.isSymlink ? "symlink" : "direct"} · {item.path}</small>
-            </button>
+          {sections.map((section) => (
+            <div key={section.key} className="section-group">
+              <button
+                className="section-header"
+                onClick={() => toggleSection(section.key)}
+              >
+                <span className="section-toggle">{collapsedSections.has(section.key) ? "▸" : "▾"}</span>
+                <span className="section-label">{section.label}</span>
+                <span className="section-count">{section.items.length}</span>
+              </button>
+              {!collapsedSections.has(section.key) && renderSectionItems(section.items)}
+            </div>
           ))}
         </div>
       </aside>
-      <section className={selected.length === 2 ? "detailPane two" : "detailPane"}>
-        {selected.length === 0 ? <div className="empty">Select one or two items.</div> : null}
+
+      <section className="detailPane">
+        {selected.length === 0 && <div className="empty">Select one or two items</div>}
         {selected.map((id) => {
           const detail = details[id];
           if (!detail) return null;
+          const manifestText = detail.manifest ? JSON.stringify(detail.manifest, null, 2) : null;
+          const contentFilename = detail.readmePath?.endsWith("SKILL.md") ? "SKILL.md" : "README.md";
           return (
             <article className="detail" key={id}>
               <header>
-                <h2>{detail.name}</h2>
-                <button onClick={() => void trash(id)}>Trash</button>
+                <div>
+                  <h2>{detail.name.toUpperCase()}</h2>
+                  <div className="detail-sub">
+                    {detail.source} · {detail.type} · {detail.scope} · {detail.isSymlink ? "symlink" : "direct"}
+                    {detail.group && <> · <span className="origin-accent">{detail.group}</span></>}
+                  </div>
+                </div>
+                <div className="action-row">
+                  <button onClick={() => void copyToClipboard(detail.path)}>Copy Path</button>
+                  <button className="btn-danger" onClick={() => void trash(id)}>Trash</button>
+                </div>
               </header>
+
+              {detail.isDuplicate && (
+                <div className="duplicate-warning">
+                  ⚠ A skill with this name exists in another scope. Claude may load either version unpredictably.
+                </div>
+              )}
+
               <dl>
-                <dt>Source</dt><dd>{detail.source}</dd>
-                <dt>Type</dt><dd>{detail.type}</dd>
-                <dt>Scope</dt><dd>{detail.scope}</dd>
-                <dt>Status</dt><dd>{detail.status}</dd>
-                <dt>Path</dt><dd>{detail.path}</dd>
-                <dt>Symlink</dt><dd>{detail.isSymlink ? `Yes -> ${detail.targetPath ?? "missing target"}` : "No"}</dd>
+                <dt>Source</dt><dd>{detail.source.toUpperCase()}</dd>
+                <dt>Type</dt><dd>{detail.type.toUpperCase()}</dd>
+                <dt>Scope</dt><dd>{detail.scope.toUpperCase()}</dd>
+                {detail.origin && <><dt>Origin</dt><dd>{detail.origin}</dd></>}
+                {detail.group && <><dt>Group</dt><dd>{detail.group}</dd></>}
+                <dt>Status</dt>
+                <dd className={detail.status === "active" ? "status-active" : ""}>
+                  {detail.status === "active" ? "● " : ""}{detail.status.toUpperCase()}
+                </dd>
+                <dt>Path</dt><dd className="mono">{detail.path}</dd>
+                {detail.isSymlink && (
+                  <><dt>Symlink</dt><dd className="mono"><span className="sym-path">⇢</span>{detail.targetPath ?? "missing target"}</dd></>
+                )}
               </dl>
-              {detail.summary ? <pre>{detail.summary}</pre> : null}
-              {detail.manifest ? <pre>{JSON.stringify(detail.manifest, null, 2)}</pre> : null}
+
+              {detail.summary && (
+                <>
+                  <div className="section-label-detail">Summary</div>
+                  <div className="summary-block"><pre>{detail.summary}</pre></div>
+                </>
+              )}
+
+              {detail.content && (
+                <>
+                  <div className="section-label-detail">Full Content</div>
+                  <div className="fulltext-block">
+                    <div className="fulltext-toolbar">
+                      <span className="fulltext-filename">{contentFilename}</span>
+                      <button onClick={() => void copyToClipboard(detail.content!)}>Copy</button>
+                    </div>
+                    <pre>{detail.content}</pre>
+                  </div>
+                </>
+              )}
+
+              {manifestText && (
+                <>
+                  <div className="section-label-detail">Manifest</div>
+                  <div className="fulltext-block">
+                    <div className="fulltext-toolbar">
+                      <span className="fulltext-filename">manifest.json</span>
+                      <button onClick={() => void copyToClipboard(manifestText)}>Copy</button>
+                    </div>
+                    <pre>{manifestText}</pre>
+                  </div>
+                </>
+              )}
             </article>
           );
         })}
