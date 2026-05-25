@@ -62,10 +62,10 @@ export function createProgram() {
   program
     .command("web")
     .description("Start the local web UI")
-    .action(async () => {
-      // @ts-expect-error — @skillx/web/server types not emitted until Task 8
+    .option("-p, --port <number>", "Port to listen on", "3000")
+    .action(async (opts: { port: string }) => {
       const { startServer } = await import("@skillx/web/server");
-      const server = await startServer({ cwd: process.cwd(), homeDir: homedir(), port: 0 });
+      const server = await startServer({ cwd: process.cwd(), homeDir: homedir(), port: Number(opts.port) });
       console.log(`skillX web listening on http://127.0.0.1:${server.port}`);
     });
 

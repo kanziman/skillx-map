@@ -188,7 +188,7 @@ export function App() {
       <>
         {sortedGroups.map(([groupName, groupItems]) => (
           <div key={groupName} className="framework-group">
-            <button className="group-header" onClick={() => toggleGroup(groupName)}>
+            <button className={`group-header${!collapsedGroups.has(groupName) ? " open" : ""}`} onClick={() => toggleGroup(groupName)}>
               <span className="group-toggle">{collapsedGroups.has(groupName) ? "▸" : "▾"}</span>
               <span className="group-name">{groupName}</span>
               <span className="group-count">{groupItems.length}</span>
@@ -288,7 +288,7 @@ export function App() {
           {sections.map((section) => (
             <div key={section.key} className="section-group">
               <button
-                className="section-header"
+                className={`section-header${!collapsedSections.has(section.key) ? " open" : ""}`}
                 onClick={() => toggleSection(section.key)}
               >
                 <span className="section-toggle">{collapsedSections.has(section.key) ? "▸" : "▾"}</span>

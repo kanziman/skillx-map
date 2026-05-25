@@ -33,6 +33,7 @@ export async function inspectManagedItem(item: ManagedItem): Promise<ManagedItem
     manifestPath,
     manifest,
     readmePath: skillText ? skillPath : readmeText ? readmePath : undefined,
-    summary: summarySource?.split("\n").slice(0, 8).join("\n")
+    summary: summarySource?.split("\n").slice(0, 8).join("\n"),
+    content: summarySource
   };
 }
