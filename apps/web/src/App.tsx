@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ManagedItem, ScanWarning } from "@skillx/core";
 import { fetchInspect, fetchScan, trashItem } from "./api.js";
+import Markdown from "react-markdown";
 
 type Filters = {
   query: string;
@@ -58,6 +59,7 @@ export function App() {
   const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [warningsExpanded, setWarningsExpanded] = useState(false);
+  const [mdViewIds, setMdViewIds] = useState<Set<string>>(new Set());
 
   const refresh = useCallback(async () => {
     try {
@@ -354,9 +356,22 @@ export function App() {
                   <div className="fulltext-block">
                     <div className="fulltext-toolbar">
                       <span className="fulltext-filename">{contentFilename}</span>
-                      <button onClick={() => void copyToClipboard(detail.content!)}>Copy</button>
+                      <div className="toolbar-buttons">
+                        <button onClick={() => void copyToClipboard(detail.content!)}>Copy</button>
+                        <button
+                          className={mdViewIds.has(id) ? "btn-active" : ""}
+                          onClick={() => setMdViewIds((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(id)) next.delete(id); else next.add(id);
+                            return next;
+                          })}
+                        >MD</button>
+                      </div>
                     </div>
-                    <pre>{detail.content}</pre>
+                    {mdViewIds.has(id)
+                      ? <div className="fulltext-md"><Markdown>{detail.content}</Markdown></div>
+                      : <pre>{detail.content}</pre>
+                    }
                   </div>
                 </>
               )}
