@@ -217,8 +217,8 @@ export function App() {
         )}
         {warningsExpanded && warnings.length > 0 && (
           <div className="warning-list">
-            {warnings.map((w, i) => (
-              <div key={i} className="warning-item">
+            {warnings.map((w) => (
+              <div key={w.path} className="warning-item">
                 <span className="warning-path">{w.path}</span>
                 <span className="warning-msg">{w.message}</span>
               </div>
