@@ -6,9 +6,18 @@ This document describes the rules skillX uses to determine which items to displa
 
 An item is valid and eligible for display when it meets all of the following conditions:
 
-1. It is a directory (or a directory containing a SKILL.md symlink) directly under a scan root.
+1. It is a directory directly under a scan root.
 2. Its `SKILL.md` file exists (either as a regular file or as a symlink to an existing target).
-3. For items under a plugins root: its name appears in `installed_plugins.json` in the same root directory.
+3. Its origin is not `symlink_group_root` (framework repo roots are suppressed from the item list).
+
+## Item Name Resolution
+
+The display name for an item is resolved in this order:
+
+1. If `SKILL.md` contains a YAML frontmatter block (content between the first two `---` delimiters), and that block defines a `name` key, use its value.
+2. Otherwise, use the directory folder name.
+
+This allows skills to declare a human-readable name that differs from their folder name.
 
 ## Scan Roots
 
@@ -25,42 +34,50 @@ An item is valid and eligible for display when it meets all of the following con
 
 Scanning is one level deep. Subdirectories of subdirectories are not scanned unless they are symlink targets referenced by a top-level item's SKILL.md.
 
-## Noise Filtering (Plugins Roots)
+## Origin Classification
 
-Plugins roots often contain infrastructure directories that are not valid plugins: `cache/`, `data/`, `marketplaces/`, and others. These are excluded without a hardcoded name list by cross-referencing `installed_plugins.json`:
+Every item is assigned one of four origin types. The classification runs in the order below — the first match wins.
 
-- Read `installed_plugins.json` from the plugins root before scanning.
-- Only inspect subdirectories whose names appear in the allowlist.
-- If `installed_plugins.json` is missing or cannot be parsed, emit a scan warning and skip the entire plugins root.
+| Origin | Criteria | `group` field |
+| --- | --- | --- |
+| `plugin` | Skill folder name appears in the `skills/` directory of any installed plugin's cache path | plugin identifier |
+| `symlink_group` | `SKILL.md` is a symlink whose target matches `<skills_root>/<framework>/<skill>/SKILL.md` | framework name |
+| `symlink_group_root` | Directory is a framework repo root — ancestor of at least one `symlink_group` target | — (suppressed) |
+| `independent` | None of the above | undefined |
 
-This means any directory not managed by the package manager is automatically excluded, regardless of its name.
+`origin` is added as a field on `ManagedItem`. Items with origin `symlink_group_root` are excluded from the item list entirely — they serve only as the group label in the UI.
 
-## Group Detection
+### Plugin Resolution Flow
 
-A framework group is detected when a skill directory's `SKILL.md` is a symbolic link whose target resides inside another directory under the same scan root.
+To build the plugin skills map before scanning:
 
-Detection algorithm:
+1. Read `installed_plugins.json` from the plugins root. If missing or unparseable, emit a scan warning and skip the plugins root.
+2. For each entry in the `plugins` mapping, retrieve its `installPath` (e.g. `~/.claude/plugins/cache/<plugin@version>/`).
+3. Read all directory names inside `[installPath]/skills/`.
+4. Register each directory name → plugin identifier in a lookup map.
 
-1. For each candidate item directory, `lstat` its `SKILL.md`.
-2. If `SKILL.md` is a symbolic link, resolve the target path.
-3. If the target path matches the pattern `<scan_root>/<framework>/<skill>/SKILL.md`, assign `group = <framework>`.
-4. If `SKILL.md` is a regular file, the item has no group (it is a standalone skill).
+A skill whose folder name appears in this map gets `origin: "plugin"` and `group` set to the plugin identifier. This check runs before the symlink check.
+
+### Symlink Group Detection
+
+Applies only when a skill's `SKILL.md` is a symbolic link and the plugin map did not match.
+
+1. `lstat(<itemPath>/SKILL.md)` — if `isSymbolicLink()`, resolve the target with `readlink`.
+2. If target matches `<skills_root>/<framework>/<skill>/SKILL.md`, assign `origin: "symlink_group"` and `group = <framework>`.
 
 Example:
 
-```
+```text
 ~/.claude/skills/browse/SKILL.md  →  ~/.claude/skills/gstack/browse/SKILL.md
                                                           ^^^^^^
-                                                          group = "gstack"
+                                                          origin: "symlink_group", group: "gstack"
 ```
 
-## Framework Directory Suppression
+### Framework Directory Suppression (`symlink_group_root`)
 
-When a directory under the scan root is the source repository for a group of symlinked skills, it must not appear as a standalone item in the list. It serves only as the group label.
+After classification, collect all distinct `group` values from `symlink_group` items. Any scanned item whose path equals `<skills_root>/<group>` is reclassified as `symlink_group_root` and removed from the item list.
 
-Suppression rule: after scanning, collect all detected `group` values. Remove any scanned item whose path equals `<scan_root>/<group>`.
-
-Example: `~/.claude/skills/gstack/` is suppressed because `group = "gstack"` was detected. The `gstack/` directory acts as the group header for `browse`, `qa`, `ship`, etc., but is not itself a selectable item.
+Example: `~/.claude/skills/gstack/` is suppressed because `group = "gstack"` was detected from its child symlinks. It acts as the UI group header only.
 
 ## Duplicate Detection
 
