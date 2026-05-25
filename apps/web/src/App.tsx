@@ -33,7 +33,7 @@ function groupByFramework(items: ManagedItem[]): { ungrouped: ManagedItem[]; gro
   const ungrouped: ManagedItem[] = [];
   const groups = new Map<string, ManagedItem[]>();
   for (const item of items) {
-    if (item.group && item.origin === "symlink_group") {
+    if (item.group && (item.origin === "symlink_group" || item.origin === "plugin")) {
       const existing = groups.get(item.group) ?? [];
       existing.push(item);
       groups.set(item.group, existing);
