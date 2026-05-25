@@ -193,7 +193,11 @@ export function App() {
               <span className="group-name">{groupName}</span>
               <span className="group-count">{groupItems.length}</span>
             </button>
-            {!collapsedGroups.has(groupName) && groupItems.map((item) => renderItem(item, true))}
+            {!collapsedGroups.has(groupName) && (
+              <div className="group-body">
+                {groupItems.map((item) => renderItem(item, true))}
+              </div>
+            )}
           </div>
         ))}
         {ungrouped.map((item) => renderItem(item))}
