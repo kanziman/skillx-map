@@ -259,7 +259,7 @@ h1 .accent { color: var(--accent); }
   cursor: pointer;
   color: var(--text-muted);
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -290,11 +290,11 @@ h1 .accent { color: var(--accent); }
   background: none;
   border: none;
   border-bottom: 1px solid var(--border);
-  padding: 5px 16px 5px 24px;
+  padding: 5px 16px 5px 28px;
   cursor: pointer;
   color: var(--text-muted);
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -307,6 +307,11 @@ h1 .accent { color: var(--accent); }
 .group-name { flex: 1; }
 
 .group-count { font-size: 9px; color: var(--text-dim); }
+
+.group-body {
+  border-left: 2px solid rgba(245, 158, 11, 0.2);
+  margin-left: 12px;
+}
 
 .item--indented { padding-left: 32px; }
 
@@ -353,7 +358,7 @@ h1 .accent { color: var(--accent); }
 
 .item-name {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -369,7 +374,7 @@ h1 .accent { color: var(--accent); }
   gap: 5px;
   margin-bottom: 3px;
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
