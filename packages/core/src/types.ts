@@ -2,6 +2,7 @@ export type SkillSource = "codex" | "claude" | "gemini";
 export type ManagedItemType = "skill" | "plugin";
 export type ManagedItemScope = "global" | "user" | "project" | "unknown";
 export type ManagedItemStatus = "active" | "trashed" | "missing-target" | "invalid";
+export type ManagedItemOrigin = "plugin" | "symlink_group" | "independent";
 
 export type ManagedItem = {
   id: string;
@@ -13,7 +14,11 @@ export type ManagedItem = {
   isSymlink: boolean;
   targetPath?: string;
   status: ManagedItemStatus;
+  origin?: ManagedItemOrigin;
+  group?: string;
+  isDuplicate?: boolean;
   summary?: string;
+  content?: string;
   manifestPath?: string;
   manifest?: unknown;
   readmePath?: string;
