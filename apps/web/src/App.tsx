@@ -313,6 +313,7 @@ export function App() {
                   </div>
                 </div>
                 <div className="action-row">
+                  <button className="btn-close" onClick={() => setSelected((cur) => cur.filter((c) => c !== id))}>×</button>
                   <button onClick={() => void copyToClipboard(detail.path)}>Copy Path</button>
                   <button className="btn-danger" onClick={() => void trash(id)}>Trash</button>
                 </div>
