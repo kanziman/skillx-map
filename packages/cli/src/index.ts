@@ -2,7 +2,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { Command } from "commander";
-import { inspectManagedItem, readTrashManifest, restoreManagedItem, scanManagedItems, trashManagedItem } from "@skillx/core";
+import { inspectManagedItem, readTrashManifest, restoreManagedItem, scanManagedItems, trashManagedItem } from "@skillx-map/core";
 
 function trashRoot() {
   return join(process.cwd(), ".skillx", "trash");
@@ -10,7 +10,7 @@ function trashRoot() {
 
 export function createProgram() {
   const program = new Command();
-  program.name("skillx").description("Manage AI skills and plugins").version("0.1.0");
+  program.name("skillx-map").description("Manage AI skills and plugins").version("0.1.0");
 
   program
     .command("scan")
@@ -28,7 +28,7 @@ export function createProgram() {
       const result = await scanManagedItems({ cwd: process.cwd(), homeDir: homedir() });
       const item = result.items.find((candidate) => candidate.id === itemId);
       if (!item) {
-        program.error(`Item not found: ${itemId}. Run 'skillx scan' to list available item IDs.`);
+        program.error(`Item not found: ${itemId}. Run 'skillx-map scan' to list available item IDs.`);
         return;
       }
       console.log(JSON.stringify(await inspectManagedItem(item), null, 2));
@@ -42,7 +42,7 @@ export function createProgram() {
       const result = await scanManagedItems({ cwd: process.cwd(), homeDir: homedir() });
       const item = result.items.find((candidate) => candidate.id === itemId);
       if (!item) {
-        program.error(`Item not found: ${itemId}. Run 'skillx scan' to list available item IDs.`);
+        program.error(`Item not found: ${itemId}. Run 'skillx-map scan' to list available item IDs.`);
         return;
       }
       const manifest = await trashManagedItem(item, { trashRoot: trashRoot() });
@@ -64,7 +64,7 @@ export function createProgram() {
     .description("Start the local web UI")
     .option("-p, --port <number>", "Port to listen on", "3000")
     .action(async (opts: { port: string }) => {
-      const { startServer } = await import("@skillx/web/server");
+      const { startServer } = await import("@skillx-map/web/server");
       const server = await startServer({ cwd: process.cwd(), homeDir: homedir(), port: Number(opts.port) });
       console.log(`skillX web listening on http://127.0.0.1:${server.port}`);
     });

@@ -1,9 +1,22 @@
 {
-  "name": "@skillx/core",
+  "name": "@skillx-map/core",
   "version": "0.1.0",
+  "description": "Core scanning, inspect, and trash logic for managing AI assistant skills and plugins",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kanziman/skillx-map.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run --root ../.."

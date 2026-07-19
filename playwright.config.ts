@@ -13,7 +13,7 @@ export default defineConfig({
     }
   ],
   webServer: {
-    command: "pnpm --filter @skillx/web dev",
+    command: "pnpm --filter @skillx-map/web dev",
     url: "http://127.0.0.1:5173",
     reuseExistingServer: true
   }

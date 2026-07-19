@@ -1,17 +1,42 @@
 {
-  "name": "skillx",
+  "name": "skillx-map",
   "version": "0.1.0",
+  "description": "CLI to scan, inspect, trash, and restore AI assistant skills and plugins, with a local web UI",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kanziman/skillx-map.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "cli",
+    "claude",
+    "codex",
+    "skills",
+    "plugins",
+    "ai"
+  ],
   "type": "module",
   "bin": {
+    "skillx-map": "dist/index.js",
     "skillx": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "@skillx/core": "workspace:*",
-    "@skillx/web": "workspace:*",
+    "@skillx-map/core": "workspace:*",
+    "@skillx-map/web": "workspace:*",
     "commander": "^14.0.0"
   }
 }

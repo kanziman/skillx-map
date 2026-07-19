@@ -26,15 +26,25 @@ importers:
 
   apps/web:
     dependencies:
-      '@skillx/core':
+      '@skillx-map/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@vitejs/plugin-react':
-        specifier: ^4.5.0
-        version: 4.7.0(vite@6.4.2(@types/node@22.19.19))
       express:
         specifier: ^5.1.0
         version: 5.2.1
+    devDependencies:
+      '@types/express':
+        specifier: ^5.0.2
+        version: 5.0.6
+      '@types/react':
+        specifier: ^19.1.5
+        version: 19.2.15
+      '@types/react-dom':
+        specifier: ^19.1.5
+        version: 19.2.3(@types/react@19.2.15)
+      '@vitejs/plugin-react':
+        specifier: ^4.5.0
+        version: 4.7.0(vite@6.4.2(@types/node@22.19.19))
       react:
         specifier: ^19.1.0
         version: 19.2.6
@@ -47,23 +57,13 @@ importers:
       vite:
         specifier: ^6.3.5
         version: 6.4.2(@types/node@22.19.19)
-    devDependencies:
-      '@types/express':
-        specifier: ^5.0.2
-        version: 5.0.6
-      '@types/react':
-        specifier: ^19.1.5
-        version: 19.2.15
-      '@types/react-dom':
-        specifier: ^19.1.5
-        version: 19.2.3(@types/react@19.2.15)
 
   packages/cli:
     dependencies:
-      '@skillx/core':
+      '@skillx-map/core':
         specifier: workspace:*
         version: link:../core
-      '@skillx/web':
+      '@skillx-map/web':
         specifier: workspace:*
         version: link:../../apps/web
       commander:
