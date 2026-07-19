@@ -1,6 +1,8 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import { inspectManagedItem, readTrashManifest, restoreManagedItem, scanManagedItems, trashManagedItem } from "@skillx-map/core";
 
@@ -72,6 +74,14 @@ export function createProgram() {
   return program;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  await createProgram().parseAsync(process.argv);
+if (process.argv[1]) {
+  try {
+    const nodePath = realpathSync(process.argv[1]);
+    const modulePath = fileURLToPath(import.meta.url);
+    if (nodePath === modulePath) {
+      await createProgram().parseAsync(process.argv);
+    }
+  } catch {
+    // ignore
+  }
 }
