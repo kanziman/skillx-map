@@ -1,6 +1,6 @@
 {
   "name": "skillx-map",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "CLI to scan, inspect, trash, and restore AI assistant skills and plugins, with a local web UI",
   "license": "MIT",
   "repository": {
