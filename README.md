@@ -7,12 +7,20 @@
 Scan, inspect, and safely clean up the skills and plugins scattered across
 **Claude Code**, **Codex**, and **Gemini** — from one CLI or a local web UI.
 
+[![npm version](https://img.shields.io/npm/v/skillx-map?logo=npm&color=cb3837&label=skillx-map)](https://www.npmjs.com/package/skillx-map)
+[![npm downloads](https://img.shields.io/npm/dm/skillx-map?logo=npm&color=cb3837)](https://www.npmjs.com/package/skillx-map)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-3c873a.svg?logo=node.js&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React 19](https://img.shields.io/badge/React-19-61dafb.svg?logo=react&logoColor=black)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-6-646cff.svg?logo=vite&logoColor=white)](https://vite.dev)
 [![pnpm workspace](https://img.shields.io/badge/pnpm-workspace-f69220.svg?logo=pnpm&logoColor=white)](https://pnpm.io)
+
+<br/>
+
+<img src="docs/assets/web-ui.png" alt="skillX web UI — grouped skill tree with a full detail and markdown pane" width="900" />
+
+<sub>The local web UI: browse every skill as a grouped tree, inspect metadata and rendered markdown, and trash items recoverably.</sub>
 
 </div>
 
