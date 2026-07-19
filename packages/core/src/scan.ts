@@ -4,6 +4,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type { PlatformAdapter } from "./adapters.js";
 import { createClaudeAdapter } from "./adapters/claude.js";
 import { createCodexAdapter } from "./adapters/codex.js";
+import { createGeminiAdapter } from "./adapters/gemini.js";
 import type { ManagedItem, ManagedItemOrigin, ScanOptions, ScanResult, ScanWarning } from "./types.js";
 
 export function stableItemId(source: string, scope: string, itemPath: string): string {
@@ -92,7 +93,12 @@ async function buildPluginData(adapter: PlatformAdapter, warnings: ScanWarning[]
 export async function scanManagedItems(options: ScanOptions): Promise<ScanResult> {
   const adapters = [
     createCodexAdapter({ cwd: options.cwd, homeDir: options.homeDir, roots: options.codexRoots }),
-    createClaudeAdapter({ cwd: options.cwd, homeDir: options.homeDir, roots: options.claudeRoots })
+    createClaudeAdapter({ cwd: options.cwd, homeDir: options.homeDir, roots: options.claudeRoots }),
+    createGeminiAdapter({
+      cwd: options.cwd,
+      homeDir: options.homeDir,
+      roots: options.geminiRoots ?? (options.codexRoots || options.claudeRoots ? [] : undefined)
+    })
   ];
   const rawItems: ManagedItem[] = [];
   const warnings: ScanWarning[] = [];

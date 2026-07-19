@@ -45,6 +45,7 @@ export type ScanOptions = {
   homeDir: string;
   codexRoots?: AdapterSearchRoot[];
   claudeRoots?: AdapterSearchRoot[];
+  geminiRoots?: AdapterSearchRoot[];
 };
 
 export type TrashManifest = {

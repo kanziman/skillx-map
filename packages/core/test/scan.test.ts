@@ -385,4 +385,52 @@ describe("frontmatter name and duplicate detection", () => {
 
     expect(result.items[0]?.isDuplicate).toBeFalsy();
   });
+
+  test("lists Gemini items from .agents and .gemini config paths", async () => {
+    const fixture = await createFixtureRoot();
+    fixtureRoots.push(fixture.root);
+
+    const geminiUserRoot = join(fixture.homeDir, ".gemini", "config", "skills");
+    const geminiProjectRoot = join(fixture.cwd, ".agents", "skills");
+    await mkdir(geminiUserRoot, { recursive: true });
+    await mkdir(geminiProjectRoot, { recursive: true });
+
+    const userSkillPath = await writeSkill(geminiUserRoot, "gemini-user-skill");
+    const projectSkillPath = await writeSkill(geminiProjectRoot, "gemini-project-skill");
+
+    const result = await scanManagedItems({
+      cwd: fixture.cwd,
+      homeDir: fixture.homeDir,
+      geminiRoots: [
+        { scope: "user", path: geminiUserRoot },
+        { scope: "project", path: geminiProjectRoot }
+      ],
+      codexRoots: [],
+      claudeRoots: []
+    });
+
+    expect(result.warnings).toEqual([]);
+    expect(result.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          source: "gemini",
+          scope: "user",
+          type: "skill",
+          name: "gemini-user-skill",
+          path: userSkillPath,
+          isSymlink: false,
+          status: "active"
+        }),
+        expect.objectContaining({
+          source: "gemini",
+          scope: "project",
+          type: "skill",
+          name: "gemini-project-skill",
+          path: projectSkillPath,
+          isSymlink: false,
+          status: "active"
+        })
+      ])
+    );
+  });
 });

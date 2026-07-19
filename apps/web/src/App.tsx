@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ManagedItem, ScanWarning } from "@skillx/core";
-import { fetchInspect, fetchScan, trashItem } from "./api.js";
+import type { ManagedItem, ScanWarning } from "@skillx-map/core";
+import { fetchInspect, fetchScan, trashItem, fetchProjects, type ProjectCandidate } from "./api.js";
 import Markdown from "react-markdown";
 
 type Filters = {
@@ -61,18 +61,40 @@ export function App() {
   const [warningsExpanded, setWarningsExpanded] = useState(false);
   const [mdViewIds, setMdViewIds] = useState<Set<string>>(new Set());
 
+  const [activeCwd, setActiveCwd] = useState<string>("");
+  const [parentPath, setParentPath] = useState<string>("");
+  const [parentInput, setParentInput] = useState<string>("");
+  const [projects, setProjects] = useState<ProjectCandidate[]>([]);
+
+  const loadProjects = useCallback(async (customParent?: string) => {
+    try {
+      const result = await fetchProjects(customParent);
+      setParentPath(result.parentPath);
+      setParentInput(result.parentPath);
+      setProjects(result.projects);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
   const refresh = useCallback(async () => {
     try {
-      const result = await fetchScan();
+      const result = await fetchScan(activeCwd || undefined);
       setItems(result.items);
       setWarnings(result.warnings);
       setError(undefined);
     } catch (scanError) {
       setError(scanError instanceof Error ? scanError.message : String(scanError));
     }
-  }, []);
+  }, [activeCwd]);
 
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    void loadProjects();
+  }, [loadProjects]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const set = (key: keyof Filters) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setFilters((f) => ({ ...f, [key]: e.target.value }));
@@ -133,7 +155,7 @@ export function App() {
     setSelected(next);
     if (!details[item.id]) {
       setDetails((cur) => ({ ...cur, [item.id]: item }));
-      const detail = await fetchInspect(item.id);
+      const detail = await fetchInspect(item.id, activeCwd || undefined);
       setDetails((cur) => ({ ...cur, [item.id]: detail }));
     }
   }
@@ -146,7 +168,7 @@ export function App() {
     );
     if (!confirmed) return;
     try {
-      await trashItem(id);
+      await trashItem(id, activeCwd || undefined);
       setSelected((cur) => cur.filter((c) => c !== id));
       await refresh();
     } catch (trashError) {
@@ -166,7 +188,7 @@ export function App() {
           {item.isDuplicate && <span className="duplicate-badge">⚠</span>}
         </div>
         <div className="item-meta">
-          <span className={`src-${item.source}`}>{item.source.toUpperCase()}</span>
+          <span className={`src-${item.source}`}>{item.source === "gemini" ? "AGENTS" : item.source.toUpperCase()}</span>
           <span className="sep">/</span>
           <span>{item.type.toUpperCase()}</span>
           <span className="sep">/</span>
@@ -215,6 +237,35 @@ export function App() {
           <button onClick={refresh}>↻ Refresh</button>
         </header>
 
+        <div className="project-selector">
+          <div className="project-parent-input">
+            <input
+              type="text"
+              placeholder="Parent workspace path"
+              value={parentInput}
+              onChange={(e) => setParentInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void loadProjects(parentInput);
+              }}
+            />
+            <button onClick={() => void loadProjects(parentInput)}>Scan</button>
+          </div>
+          <select
+            value={activeCwd}
+            onChange={(e) => {
+              setActiveCwd(e.target.value);
+              setSelected([]);
+            }}
+          >
+            <option value="">[Server CWD] {parentPath ? `(${parentPath.split("/").pop()})` : ""}</option>
+            {projects.map((p) => (
+              <option key={p.path} value={p.path}>
+                {p.name} {p.hasSkills ? "★" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+
         {warnings.length > 0 && (
           <button className="warning-header" onClick={() => setWarningsExpanded((v) => !v)}>
             <span>⚠ {warnings.length} scan warning{warnings.length > 1 ? "s" : ""}</span>
@@ -244,7 +295,7 @@ export function App() {
               <option value="">All src</option>
               <option value="codex">Codex</option>
               <option value="claude">Claude</option>
-              <option value="gemini">Gemini</option>
+              <option value="gemini">Agents</option>
             </select>
             <select value={filters.scope} onChange={set("scope")}>
               <option value="">All scope</option>
@@ -314,7 +365,7 @@ export function App() {
                 <div>
                   <h2>{detail.name.toUpperCase()}</h2>
                   <div className="detail-sub">
-                    {detail.source} · {detail.type} · {detail.scope} · {detail.isSymlink ? "symlink" : "direct"}
+                    {detail.source === "gemini" ? "agents" : detail.source} · {detail.type} · {detail.scope} · {detail.isSymlink ? "symlink" : "direct"}
                     {detail.group && <> · <span className="origin-accent">{detail.group}</span></>}
                   </div>
                 </div>
@@ -332,7 +383,7 @@ export function App() {
               )}
 
               <dl>
-                <dt>Source</dt><dd>{detail.source.toUpperCase()}</dd>
+                <dt>Source</dt><dd>{detail.source === "gemini" ? "AGENTS" : detail.source.toUpperCase()}</dd>
                 <dt>Type</dt><dd>{detail.type.toUpperCase()}</dd>
                 <dt>Scope</dt><dd>{detail.scope.toUpperCase()}</dd>
                 {detail.origin && <><dt>Origin</dt><dd>{detail.origin}</dd></>}
