@@ -1,6 +1,6 @@
 <div align="center">
 
-# skillX
+# skillx-map
 
 ### A unified manager for your AI coding-assistant skills and plugins
 
@@ -22,7 +22,7 @@ Scan, inspect, and safely clean up the skills and plugins scattered across
 
 <br/>
 
-<img src="docs/assets/web-ui.png" alt="skillX web UI — grouped skill tree with a full detail and markdown pane" width="900" />
+<img src="docs/assets/web-ui.png" alt="skillx-map web UI — grouped skill tree with a full detail and markdown pane" width="900" />
 
 <sub>The local web UI: browse every skill as a grouped tree, inspect metadata and rendered markdown, and trash items recoverably.</sub>
 
@@ -30,7 +30,7 @@ Scan, inspect, and safely clean up the skills and plugins scattered across
 
 ---
 
-## Why skillX?
+## Why skillx-map?
 
 As you install skills and plugins across **Claude Code**, **Codex**, and **Gemini**,
 they pile up in hidden folders (`~/.claude/skills`, `~/.codex/plugins`,
@@ -39,12 +39,12 @@ some are duplicates, some point at targets that no longer exist. It becomes
 hard to answer a simple question: **what do I actually have installed, and
 what is safe to remove?**
 
-skillX answers that. It scans every known location, classifies each item,
+skillx-map answers that. It scans every known location, classifies each item,
 flags problems, and lets you move anything to a recoverable trash — never a
 hard delete.
 
 > **Local-first and safe by design.** The web server binds to `127.0.0.1` only and
-> every removal is reversible. skillX never phones home and never hard-deletes.
+> every removal is reversible. skillx-map never phones home and never hard-deletes.
 
 ---
 
@@ -96,7 +96,7 @@ flowchart TD
 ### Monorepo layout
 
 ```
-skillX/
+skillx-map/
 ├── packages/
 │   ├── core/          # @skillx-map/core — scan/inspect/trash engine (no deps)
 │   │   └── src/adapters/   # claude.ts · codex.ts · gemini.ts

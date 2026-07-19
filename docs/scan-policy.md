@@ -1,6 +1,6 @@
-# skillX Scan Policy
+# skillx-map Scan Policy
 
-This document describes the rules skillX uses to determine which items to display, how to filter noise, how to assign framework groups, and how to detect duplicates. It is independent of implementation — refer to this document when adding new platform adapters or changing directory layout conventions.
+This document describes the rules skillx-map uses to determine which items to display, how to filter noise, how to assign framework groups, and how to detect duplicates. It is independent of implementation — refer to this document when adding new platform adapters or changing directory layout conventions.
 
 ## What Is a Valid Item
 

@@ -1,10 +1,10 @@
-# skillX Design
+# skillx-map Design
 
 Date: 2026-05-23
 
 ## Summary
 
-skillX is a CLI-first local web app for managing AI platform skills and plugins. The first version supports real scanning for Codex and Claude, with Gemini reserved for a later adapter. Users can inspect installed skills and plugins, see where each item came from, identify its storage scope, detect symlinks, open detailed content, compare up to two items side by side, and safely move items to a recoverable trash area.
+skillx-map is a CLI-first local web app for managing AI platform skills and plugins. The first version supports real scanning for Codex and Claude, with Gemini reserved for a later adapter. Users can inspect installed skills and plugins, see where each item came from, identify its storage scope, detect symlinks, open detailed content, compare up to two items side by side, and safely move items to a recoverable trash area.
 
 The project is designed for open source distribution. Core file-system behavior lives in a reusable package and CLI, while the browser UI runs locally through the CLI.
 
@@ -28,7 +28,7 @@ The project is designed for open source distribution. Core file-system behavior 
 
 ## Architecture
 
-skillX has three layers.
+skillx-map has three layers.
 
 ### `@skillx/core`
 

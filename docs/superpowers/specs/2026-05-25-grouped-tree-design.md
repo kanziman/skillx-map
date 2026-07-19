@@ -1,10 +1,10 @@
-# skillX Grouped Tree Design
+# skillx-map Grouped Tree Design
 
 Date: 2026-05-25
 
 ## Summary
 
-This design improves the skillX web UI by replacing the flat item list with a grouped, collapsible section structure. Items are organized into three root sections (User Skills, User Plugins, Project Skills) with framework-level sub-groups auto-detected from SKILL.md symlink targets. A companion scan policy document (`docs/scan-policy.md`) captures all filtering and grouping rules as a standalone reference.
+This design improves the skillx-map web UI by replacing the flat item list with a grouped, collapsible section structure. Items are organized into three root sections (User Skills, User Plugins, Project Skills) with framework-level sub-groups auto-detected from SKILL.md symlink targets. A companion scan policy document (`docs/scan-policy.md`) captures all filtering and grouping rules as a standalone reference.
 
 ## Goals
 

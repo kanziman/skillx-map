@@ -7,7 +7,7 @@
 
 ## Goals
 
-Five discrete UI improvements to the skillX web app:
+Five discrete UI improvements to the skillx-map web app:
 
 1. **Warnings panel** — make scan warnings readable, not just counted.
 2. **Font hierarchy** — section/group headers must be visually larger than individual items.

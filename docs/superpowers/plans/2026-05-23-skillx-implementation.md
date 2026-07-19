@@ -1,8 +1,8 @@
-# skillX Implementation Plan
+# skillx-map Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the first working version of skillX: a CLI-first local web app that scans Codex and Claude skills/plugins, shows source/scope/symlink data, opens up to two details side by side, and safely trashes/restores items.
+**Goal:** Build the first working version of skillx-map: a CLI-first local web app that scans Codex and Claude skills/plugins, shows source/scope/symlink data, opens up to two details side by side, and safely trashes/restores items.
 
 **Architecture:** Use a TypeScript pnpm workspace with `@skillx/core` for all file-system behavior, `skillx` CLI for open source usage and automation, and a local web server plus Vite React UI for browser management. Platform support is adapter-based, with real Codex and Claude adapters and Gemini represented only as a future source type.
 

@@ -1,6 +1,6 @@
 # 🌐 @skillx-map/web
 
-> Local Express API server and React web UI dashboard for **skillX** — managing AI coding-assistant skills and plugins.
+> Local Express API server and React web UI dashboard for **skillx-map** — managing AI coding-assistant skills and plugins.
 
 This package provides a modern, responsive web dashboard built with React 19 and Vite 6, backed by a local Express API server. It communicates with `@skillx-map/core` to perform operations on the local file system.
 

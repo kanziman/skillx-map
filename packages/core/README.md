@@ -1,6 +1,6 @@
 # 🧠 @skillx-map/core
 
-> The zero-dependency core engine for **skillX** — managing AI coding-assistant skills and plugins.
+> The zero-dependency core engine for **skillx-map** — managing AI coding-assistant skills and plugins.
 
 This package owns platform scanning, item type detection, validation, safe trash, and restoration behavior. It exposes platform-neutral TypeScript APIs used by the `skillx-map` CLI and the `@skillx-map/web` local Express server.
 

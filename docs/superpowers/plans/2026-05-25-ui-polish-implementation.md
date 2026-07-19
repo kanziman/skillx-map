@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add five UI improvements to the skillX web app: expandable warnings panel, font size hierarchy fix, plugin sub-group tree, markdown view toggle, and detail panel close button.
+**Goal:** Add five UI improvements to the skillx-map web app: expandable warnings panel, font size hierarchy fix, plugin sub-group tree, markdown view toggle, and detail panel close button.
 
 **Architecture:** All changes are confined to `apps/web/src/App.tsx` and `apps/web/src/styles.css`. Phase 2 adds `react-markdown` to `apps/web/package.json`. No backend, server, or `@skillx/core` changes.
 

@@ -1,6 +1,6 @@
 # 🖥️ skillx-map
 
-> The official CLI interface for **skillX** — a unified manager for your AI coding-assistant **skills** & **plugins**.
+> The official CLI interface for **skillx-map** — a unified manager for your AI coding-assistant **skills** & **plugins**.
 
 Scan, inspect, and safely clean up the skills and plugins scattered across **Claude Code**, **Codex**, and **Gemini (Agents)** from the terminal. It also serves a local web UI dashboard to manage everything in the browser.
 

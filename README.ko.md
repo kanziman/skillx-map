@@ -1,6 +1,6 @@
 <div align="center">
 
-# skillX
+# skillx-map
 
 ### AI 코딩 어시스턴트 스킬과 플러그인을 위한 통합 관리자
 
@@ -22,7 +22,7 @@
 
 <br/>
 
-<img src="docs/assets/web-ui.png" alt="skillX 웹 UI — 그룹화된 스킬 트리와 상세 정보·마크다운 패널" width="900" />
+<img src="docs/assets/web-ui.png" alt="skillx-map 웹 UI — 그룹화된 스킬 트리와 상세 정보·마크다운 패널" width="900" />
 
 <sub>로컬 웹 UI: 모든 스킬을 그룹화된 트리로 둘러보고, 메타데이터와 렌더링된 마크다운을 확인하고, 항목을 복구 가능하게 휴지통으로 이동합니다.</sub>
 
@@ -30,7 +30,7 @@
 
 ---
 
-## skillX가 필요한 이유
+## skillx-map가 필요한 이유
 
 **Claude Code**, **Codex**, **Gemini**에 스킬과 플러그인을 설치하다 보면
 숨겨진 폴더(`~/.claude/skills`, `~/.codex/plugins`, `.gemini/config/skills`, …)에
@@ -39,12 +39,12 @@
 간단한 질문 하나에도 답하기 어려워집니다. **내가 실제로 설치한 것은 무엇이고,
 어떤 것을 지워도 안전한가?**
 
-skillX가 그 답을 줍니다. 알려진 모든 위치를 스캔하고, 각 항목을 분류하고,
+skillx-map가 그 답을 줍니다. 알려진 모든 위치를 스캔하고, 각 항목을 분류하고,
 문제를 표시하며, 무엇이든 복구 가능한 휴지통으로 옮길 수 있게 해줍니다 —
 영구 삭제는 절대 하지 않습니다.
 
 > **로컬 우선, 설계부터 안전하게.** 웹 서버는 오직 `127.0.0.1`에만 바인딩되며
-> 모든 삭제는 되돌릴 수 있습니다. skillX는 외부로 데이터를 전송하지 않고,
+> 모든 삭제는 되돌릴 수 있습니다. skillx-map은 외부로 데이터를 전송하지 않고,
 > 영구 삭제도 하지 않습니다.
 
 ---
@@ -94,7 +94,7 @@ flowchart TD
 ### 모노레포 구조
 
 ```
-skillX/
+skillx-map/
 ├── packages/
 │   ├── core/          # @skillx-map/core — scan/inspect/trash engine (no deps)
 │   │   └── src/adapters/   # claude.ts · codex.ts · gemini.ts
