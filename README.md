@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🧩 skillX
+# skillX
 
-### A unified manager for your AI coding-assistant **skills** & **plugins**
+### A unified manager for your AI coding-assistant skills and plugins
 
 Scan, inspect, and safely clean up the skills and plugins scattered across
 **Claude Code**, **Codex**, and **Gemini** — from one CLI or a local web UI.
@@ -15,6 +15,10 @@ Scan, inspect, and safely clean up the skills and plugins scattered across
 [![React 19](https://img.shields.io/badge/React-19-61dafb.svg?logo=react&logoColor=black)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-6-646cff.svg?logo=vite&logoColor=white)](https://vite.dev)
 [![pnpm workspace](https://img.shields.io/badge/pnpm-workspace-f69220.svg?logo=pnpm&logoColor=white)](https://pnpm.io)
+
+<br/>
+
+**English** · [한국어](README.ko.md)
 
 <br/>
 
@@ -32,37 +36,37 @@ As you install skills and plugins across **Claude Code**, **Codex**, and **Gemin
 they pile up in hidden folders (`~/.claude/skills`, `~/.codex/plugins`,
 `.gemini/config/skills`, …). Some are symlinks into shared plugin bundles,
 some are duplicates, some point at targets that no longer exist. It becomes
-impossible to answer a simple question: **what do I actually have installed, and
+hard to answer a simple question: **what do I actually have installed, and
 what is safe to remove?**
 
-**skillX** answers that. It scans every known location, classifies each item,
-flags problems, and lets you move anything to a **recoverable trash** — never a
+skillX answers that. It scans every known location, classifies each item,
+flags problems, and lets you move anything to a recoverable trash — never a
 hard delete.
 
-> **Local-first & safe by design.** The web server binds to `127.0.0.1` only and
+> **Local-first and safe by design.** The web server binds to `127.0.0.1` only and
 > every removal is reversible. skillX never phones home and never hard-deletes.
 
 ---
 
-## ✨ Features
+## Features
 
-- 🔍 **Cross-platform scan** — Claude Code, Codex, and Gemini in a single pass
-- 🗂️ **Skill & plugin awareness** — understands both item types and their scopes
+- **Cross-platform scan** — Claude Code, Codex, and Gemini in a single pass
+- **Skill and plugin awareness** — understands both item types and their scopes
   (`user` vs `project`)
-- 🔗 **Symlink-group detection** — recognizes items linked from shared plugin
+- **Symlink-group detection** — recognizes items linked from shared plugin
   bundles vs. independent installs
-- ⚠️ **Health flags** — surfaces `missing-target`, `invalid`, and duplicate items
-- 📄 **Rich inspection** — reads manifests, READMEs, and summaries per item
-- ♻️ **Recoverable trash** — `trash` moves items into `.skillx/trash`; `restore`
+- **Health flags** — surfaces `missing-target`, `invalid`, and duplicate items
+- **Rich inspection** — reads manifests, READMEs, and summaries per item
+- **Recoverable trash** — `trash` moves items into `.skillx/trash`; `restore`
   brings them back, byte-for-byte
-- 🖥️ **Two front ends** — a scriptable CLI *and* a local React web UI over the
+- **Two front ends** — a scriptable CLI and a local React web UI over the
   same core engine
-- 🧪 **Fully typed & tested** — zero-dependency core, strict TypeScript, Vitest +
+- **Fully typed and tested** — zero-dependency core, strict TypeScript, Vitest +
   Playwright
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 A small, layered **pnpm monorepo**. All logic lives in a zero-dependency `core`;
 the CLI and web app are thin front ends over it.
@@ -70,19 +74,19 @@ the CLI and web app are thin front ends over it.
 ```mermaid
 flowchart TD
     subgraph Frontends
-      CLI["🖥️ skillx-map CLI<br/><i>commander</i>"]
-      WEB["🌐 Web UI<br/><i>React 19 + Vite</i>"]
+      CLI["skillx-map CLI<br/><i>commander</i>"]
+      WEB["Web UI<br/><i>React 19 + Vite</i>"]
     end
     subgraph Server
-      API["⚙️ Express API<br/><i>127.0.0.1 only</i>"]
+      API["Express API<br/><i>127.0.0.1 only</i>"]
     end
-    CORE["🧠 @skillx-map/core<br/><i>scan · inspect · trash · restore</i><br/>zero dependencies"]
+    CORE["@skillx-map/core<br/><i>scan · inspect · trash · restore</i><br/>zero dependencies"]
     subgraph Adapters
       C1["Claude"]
       C2["Codex"]
       C3["Gemini"]
     end
-    FS[("🗂️ Local filesystem<br/>~/.claude · ~/.codex · .gemini")]
+    FS[("Local filesystem<br/>~/.claude · ~/.codex · .gemini")]
 
     CLI --> CORE
     WEB -->|fetch /api| API --> CORE
@@ -103,9 +107,18 @@ skillX/
 
 ---
 
-## 🚀 Quick start
+## Quick start
 
-> Requires **Node ≥ 20** and **pnpm 9**.
+> Requires **Node ≥ 20**.
+
+Install the published CLI globally and scan right away:
+
+```bash
+npm i -g skillx-map
+skillx-map scan
+```
+
+Prefer to run from source? Clone the workspace (needs **pnpm 9**):
 
 ```bash
 # 1. Clone & install
@@ -120,13 +133,6 @@ pnpm -r build
 node packages/cli/dist/index.js scan
 ```
 
-Once published to npm (organization [`@skillx-map`](https://www.npmjs.com/org/skillx-map)):
-
-```bash
-npm i -g skillx-map
-skillx-map scan
-```
-
 ### Launch the web UI
 
 ```bash
@@ -139,7 +145,7 @@ and trash anything you no longer need — all backed by the same core engine.
 
 ---
 
-## 🧭 CLI reference
+## CLI reference
 
 | Command | Argument | Description |
 | --- | --- | --- |
@@ -160,7 +166,7 @@ skillx-map restore <trash-id>       # changed your mind? bring it back
 
 ---
 
-## 🔎 How scanning works
+## How scanning works
 
 Each adapter knows the conventional locations for its platform and both the
 **user** (home) and **project** (cwd) scopes:
@@ -203,7 +209,7 @@ sequenceDiagram
 
 ---
 
-## 🖥️ Web UI
+## Web UI
 
 The `web` command serves a single-page React app from the same Express process
 that exposes the API (`GET /api/scan`, `GET /api/items/:id`,
@@ -218,7 +224,7 @@ that exposes the API (`GET /api/scan`, `GET /api/items/:id`,
 
 ---
 
-## 🛠️ Tech stack
+## Tech stack
 
 | Layer | Choice |
 | --- | --- |
@@ -231,7 +237,7 @@ that exposes the API (`GET /api/scan`, `GET /api/items/:id`,
 
 ---
 
-## 🧑‍💻 Development
+## Development
 
 ```bash
 pnpm install          # install workspace deps
@@ -246,7 +252,7 @@ pnpm --filter @skillx-map/web dev
 
 ---
 
-## 🛡️ Safety notes
+## Safety notes
 
 - The web server **only** binds to `127.0.0.1` — it is a local admin tool, never
   meant to be hosted publicly (its trash endpoint mutates the local filesystem).
@@ -255,6 +261,6 @@ pnpm --filter @skillx-map/web dev
 
 ---
 
-## 📄 License
+## License
 
 [MIT](LICENSE) © [kanziman](https://github.com/kanziman)
